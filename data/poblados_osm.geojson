@@ -1,0 +1,27 @@
+{
+"type": "FeatureCollection",
+"name": "poblados_osm",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Amaime", "place": "village" }, "geometry": { "type": "Point", "coordinates": [ -76.27325, 3.60718 ] } },
+{ "type": "Feature", "properties": { "name": "Guanabanal", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.42396, 3.48429 ] } },
+{ "type": "Feature", "properties": { "name": "Bolo San Isidro", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.33433, 3.46222 ] } },
+{ "type": "Feature", "properties": { "name": "Bolo Alizal", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.34958, 3.46455 ] } },
+{ "type": "Feature", "properties": { "name": "Chontaduro", "place": "village" }, "geometry": { "type": "Point", "coordinates": [ -76.20925, 3.49101 ] } },
+{ "type": "Feature", "properties": { "name": "La Buitrera", "place": "village" }, "geometry": { "type": "Point", "coordinates": [ -76.20997, 3.48357 ] } },
+{ "type": "Feature", "properties": { "name": "Aguaclara", "place": "village" }, "geometry": { "type": "Point", "coordinates": [ -76.23765, 3.49899 ] } },
+{ "type": "Feature", "properties": { "name": "Rozo", "place": "town" }, "geometry": { "type": "Point", "coordinates": [ -76.38597, 3.61477 ] } },
+{ "type": "Feature", "properties": { "name": "Barrancas", "place": "village" }, "geometry": { "type": "Point", "coordinates": [ -76.2425, 3.54237 ] } },
+{ "type": "Feature", "properties": { "name": "Tienda Nueva", "place": "village" }, "geometry": { "type": "Point", "coordinates": [ -76.22087, 3.57174 ] } },
+{ "type": "Feature", "properties": { "name": "Caluce", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.18499, 3.54478 ] } },
+{ "type": "Feature", "properties": { "name": "La Quisquina", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.18499, 3.57262 ] } },
+{ "type": "Feature", "properties": { "name": "Tablones", "place": "village" }, "geometry": { "type": "Point", "coordinates": [ -76.2008, 3.60294 ] } },
+{ "type": "Feature", "properties": { "name": "Boyacá", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.249, 3.60461 ] } },
+{ "type": "Feature", "properties": { "name": "Combia", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.0341, 3.68735 ] } },
+{ "type": "Feature", "properties": { "name": "Palmira", "place": "city" }, "geometry": { "type": "Point", "coordinates": [ -76.2988, 3.53084 ] } },
+{ "type": "Feature", "properties": { "name": "Vereda Cabuyal", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.07723, 3.62772 ] } },
+{ "type": "Feature", "properties": { "name": "Vereda La Nevera", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.07659, 3.56294 ] } },
+{ "type": "Feature", "properties": { "name": "Vereda San Emigdio", "place": "hamlet" }, "geometry": { "type": "Point", "coordinates": [ -76.20385, 3.55105 ] } }
+]
+}
