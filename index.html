@@ -90,7 +90,7 @@ const cfg={displaylogo:false,responsive:true,displayModeBar:innerWidth<700?false
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button,.sec').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on');window.dispatchEvent(new Event('resize'));Object.values(maps).forEach(m=>m.invalidateSize());});
 const maps={};const cache={};
 const getJ=u=>cache[u]||(cache[u]=fetch(u).then(r=>r.json()));
-function base(id){const m=L.map(id,{zoomControl:true}).setView([3.585,-76.22],10);L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap, © CARTO',maxZoom:18}).addTo(m);L.control.scale({imperial:false}).addTo(m);maps[id]=m;return m}
+function base(id){const m=L.map(id,{zoomControl:true}).setView([3.585,-76.22],10);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Mapa base © Esri — Esri, HERE, Garmin, © colaboradores de OpenStreetMap',maxZoom:16}).addTo(m);L.control.scale({imperial:false}).addTo(m);maps[id]=m;return m}
 function legend(m,html){if(m._leg)m.removeControl(m._leg);const c=L.control({position:'bottomright'});c.onAdd=()=>{const d=L.DomUtil.create('div','leg');d.innerHTML=`<details${innerWidth<700?'':' open'}><summary>Leyenda</summary>${html}</details>`;L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d};c.addTo(m);m._leg=c}
 getJ('data/resultados.json').then(R=>{
 document.getElementById('fecha').textContent=R.generado;
