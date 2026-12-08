@@ -31,6 +31,7 @@ footer{font-size:.78rem;color:var(--gris);padding:18px 28px;border-top:1px solid
 @media(max-width:700px){header{padding:14px 16px}header h1{font-size:1.15rem}header p{font-size:.84rem}nav{flex-wrap:nowrap;overflow-x:auto;padding:0 6px;gap:0}nav button{white-space:nowrap;padding:11px 10px;font-size:.86rem}.map{height:360px}.leg{max-height:180px;font-size:.7rem}}
 .leg summary{cursor:pointer;font-weight:600;color:var(--verde)}
 .aviso{background:#fff8e6;border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;font-size:.84rem;margin-bottom:14px}
+.leg .nl{font-size:10.5px;color:#666;font-style:italic}
 </style>
 </head>
 <body>
@@ -80,7 +81,7 @@ footer{font-size:.78rem;color:var(--gris);padding:18px 28px;border-top:1px solid
 </section>
 <section id="metodo" class="sec"><div class="card" id="metodo_txt"></div></section>
 </main>
-<footer>Fuentes: IDEAM, Mapa de coberturas de la tierra CLC adaptada para Colombia 1:100 000; IDEAM, precipitación diaria de estaciones convencionales y Catálogo Nacional de Estaciones; IGAC, límites municipales (jun. 2026); USGS Landsat 8; ESA Copernicus DEM; OpenStreetMap (ODbL, contexto). Sistema de referencia de los cálculos: MAGNA-SIRGAS 2018 / Origen-Nacional (EPSG:9377). Sitio estático de solo consulta: no requiere usuario ni contraseña.</footer>
+<footer>Fuentes: IDEAM, Mapa de coberturas de la tierra CLC adaptada para Colombia 1:100 000; IDEAM, precipitación diaria de estaciones convencionales y Catálogo Nacional de Estaciones; IGAC, límites municipales (jun. 2026); USGS Landsat 8; ESA Copernicus DEM; OpenStreetMap (ODbL, contexto). Sistema de referencia de los cálculos: MAGNA-SIRGAS 2018 / Origen-Nacional (EPSG:9377). Sitio estático de consulta pública.</footer>
 <script>
 const F=(v,d=0)=>Number(v).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
 const PER=['2000–2002','2005–2009','2010–2012','2018'],PK=['2000_2002','2005_2009','2010_2012','2018'];
@@ -91,6 +92,11 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.quer
 const maps={};const cache={};
 const getJ=u=>cache[u]||(cache[u]=fetch(u).then(r=>r.json()));
 function base(id){const m=L.map(id,{zoomControl:true}).setView([3.585,-76.22],10);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Mapa base © Esri — Esri, HERE, Garmin, © colaboradores de OpenStreetMap',maxZoom:16}).addTo(m);L.control.scale({imperial:false}).addTo(m);maps[id]=m;return m}
+const ordenCLC=fs=>[...fs].sort((a,b)=>(a.properties.codigo3==='99')-(b.properties.codigo3==='99')||a.properties.ha-b.properties.ha);
+// leyenda de transiciones: de menor a mayor superficie; las transiciones sin color propio se agrupan en «Otras»; nubes al final
+function leyCambio(g){const A={};let an=0;g.features.forEach(f=>{const p=f.properties;if(p.tipo.startsWith('Sin'))an+=p.ha;else{const k=CTG[p.transicion_n1]?p.transicion_n1:'Otras';A[k]=(A[k]||0)+p.ha}});
+return '<b>Cambio 2000–2002 → 2018 (nivel 1)</b><br><span class="nl">De menor a mayor superficie</span><br>'+Object.entries(A).sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<i style="background:${CTG[k]||'#aaa'}"></i>${k==='Otras'?'Otras transiciones':(k.split(' → ')[0]===k.split(' → ')[1]?'Persistencia: '+k.split(' → ')[0]:k)} · ${F(v)} ha`).join('<br>')+`<br><i style="background:#dcdcdc"></i>Sin información (nubes) · ${F(an)} ha`}
+const CTG={'Agrícolas → Agrícolas':'#ffe8aa','Bosques y seminaturales → Bosques y seminaturales':'#96c878','Artificializados → Artificializados':'#c85a5a','Agrícolas → Artificializados':'#e60000','Agrícolas → Bosques y seminaturales':'#00783c','Bosques y seminaturales → Agrícolas':'#ff9600','Bosques y seminaturales → Artificializados':'#780078','Agua → Agua':'#006eff'};
 function legend(m,html){if(m._leg)m.removeControl(m._leg);const c=L.control({position:'bottomright'});c.onAdd=()=>{const d=L.DomUtil.create('div','leg');const abierta=innerWidth>=700&&((html.match(/<br>/g)||[]).length<=10||m.getSize().x>=800);d.innerHTML=`<details${abierta?' open':''}><summary>Leyenda (${abierta?'clic para ocultar':'clic para ver'})</summary>${html}</details>`;d.querySelector('details').ontoggle=e=>{e.target.querySelector('summary').textContent='Leyenda ('+(e.target.open?'clic para ocultar':'clic para ver')+')'};L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d};c.addTo(m);m._leg=c}
 getJ('data/resultados.json').then(R=>{
 document.getElementById('fecha').textContent=R.generado;
@@ -103,12 +109,13 @@ const k=[[F(R.municipio.area_ha,0)+' ha','Área del municipio (límite IGAC, EPS
 [F(lm.media,0)+' mm','Lluvia media 2024 en Palmira (IDW, 13 estaciones)'],[F(R.municipio.alt_min,0)+'–'+F(R.municipio.alt_max,0)+' m','Altitud (Copernicus DEM)']];
 document.getElementById('kpis').innerHTML=k.map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
 // nivel 1
-const tr=Object.keys(N1).map(n=>({type:'bar',orientation:'h',name:N1[n],y:PER,x:PER.map(p=>sup.filter(r=>r.periodo===p&&r.nivel1===n).reduce((a,b)=>a+b.ha,0)),marker:{color:C1[n]},hovertemplate:'%{y}: %{x:,.0f} ha<extra>'+N1[n]+'</extra>'}));
-Plotly.newPlot('g_n1',tr,lay({barmode:'stack',yaxis:{autorange:'reversed'},xaxis:{title:'ha'},legend:{orientation:'h',y:-0.25},margin:{l:80,r:10,t:10,b:90}}),cfg);
+const tN1=n=>sup.filter(r=>r.nivel1===n).reduce((a,b)=>a+b.ha,0);const oN1=Object.keys(N1).filter(n=>n!=='9').sort((a,b)=>tN1(a)-tN1(b)).concat(['9']);// leyenda de menor a mayor superficie; nubes al final
+const tr=oN1.map(n=>({type:'bar',orientation:'h',name:N1[n],y:PER,x:PER.map(p=>sup.filter(r=>r.periodo===p&&r.nivel1===n).reduce((a,b)=>a+b.ha,0)),marker:{color:C1[n]},hovertemplate:'%{y}: %{x:,.0f} ha<extra>'+N1[n]+'</extra>'}));
+Plotly.newPlot('g_n1',tr,lay({barmode:'stack',yaxis:{autorange:'reversed'},xaxis:{title:'ha'},legend:{orientation:'h',y:-0.25,traceorder:'normal',title:{text:'De menor a mayor superficie:',side:'top'}},margin:{l:80,r:10,t:10,b:110}}),cfg);
 // mapa resumen
 const mr=base('map_r');const selR=document.getElementById('per_r');PER.forEach((p,i)=>selR.add(new Option(p,PK[i])));selR.value='2018';
 let capR;const showR=()=>getJ('data/clc_'+selR.value+'.geojson').then(g=>{if(capR)mr.removeLayer(capR);capR=L.geoJSON(g,{style:f=>({color:'#555',weight:0.2,fillColor:f.properties.color,fillOpacity:.85}),onEachFeature:(f,l)=>l.bindPopup(`<b>${f.properties.codigo3} ${f.properties.nombre}</b><br>${F(f.properties.ha,1)} ha (${selR.options[selR.selectedIndex].text})`)}).addTo(mr);
-legend(mr,g.features.map(f=>`<i style="background:${f.properties.color}"></i>${f.properties.codigo3} ${f.properties.nombre}`).join('<br>'))});selR.onchange=showR;showR();
+legend(mr,'<b>Coberturas '+selR.options[selR.selectedIndex].text+'</b><br><span class="nl">De menor a mayor superficie</span><br>'+ordenCLC(g.features).map(f=>`<i style="background:${f.properties.color}"></i>${f.properties.codigo3==='99'?'Nubes (sin información)':f.properties.codigo3+' '+f.properties.nombre} · ${F(f.properties.ha)} ha`).join('<br>'))});selR.onchange=showR;showR();
 getJ('data/limite_palmira.geojson').then(g=>{L.geoJSON(g,{style:{color:'#000',weight:1.5,fill:false}}).addTo(mr)});
 // coberturas
 const selC=document.getElementById('sel_cl');R.leyenda.forEach(l=>selC.add(new Option(l.codigo3+' '+l.nombre,l.codigo3)));selC.value='111';
@@ -129,7 +136,7 @@ const tot=R.transiciones_2000_2018.reduce((a,b)=>a+b.ha,0);document.getElementBy
 const M=R.matriz_n1_2000_2018;Plotly.newPlot('g_m1',[{type:'heatmap',z:M.valores.map(r=>r.map(v=>Math.log10(v+1))),customdata:M.valores,showscale:false,x:M.columnas,y:M.filas,colorscale:'YlGnBu',text:M.valores.map(r=>r.map(v=>F(v))),texttemplate:'%{text}',hovertemplate:'%{y} → %{x}: %{customdata:,.0f} ha<extra></extra>'}],lay({margin:{l:150,r:10,t:10,b:120},xaxis:{title:'2018'},yaxis:{title:'2000–2002',autorange:'reversed'}}),cfg);
 const mc=base('map_c');const CT={'Agrícolas → Agrícolas':'#ffe8aa','Bosques y seminaturales → Bosques y seminaturales':'#96c878','Artificializados → Artificializados':'#c85a5a','Agrícolas → Artificializados':'#e60000','Agrícolas → Bosques y seminaturales':'#00783c','Bosques y seminaturales → Agrícolas':'#ff9600','Bosques y seminaturales → Artificializados':'#780078','Agua → Agua':'#006eff'};
 getJ('data/cambio_n1_2000_2002_a_2018.geojson').then(g=>{L.geoJSON(g,{style:f=>({weight:0,fillOpacity:.85,fillColor:f.properties.tipo.startsWith('Sin')?'#dcdcdc':(CT[f.properties.transicion_n1]||'#aaaaaa')}),onEachFeature:(f,l)=>l.bindPopup(`<b>${f.properties.tipo.startsWith('Sin')?'Sin información (nubes)':f.properties.transicion_n1}</b><br>${F(f.properties.ha,1)} ha`)}).addTo(mc);
-legend(mc,Object.entries(CT).map(([k,v])=>`<i style="background:${v}"></i>${k.split(' → ')[0]===k.split(' → ')[1]?'Persistencia: '+k.split(' → ')[0]:k}`).join('<br>')+'<br><i style="background:#aaa"></i>Otras transiciones<br><i style="background:#dcdcdc"></i>Sin información (nubes)')});
+legend(mc,leyCambio(g))});
 document.getElementById('t_res').innerHTML='<table><tr><th class="t">Par</th><th>Área válida</th><th>Nubes excluidas</th><th>Persistencia %</th><th>Cambio</th><th>Cambio neto</th><th>Intercambio</th></tr>'+R.resumen_cambio.map(r=>`<tr><td class="t">${PN[r.par]}</td><td>${F(r.area_valida_ha)}</td><td>${F(r.area_nubes_excluida_ha)}</td><td>${F(r.persistencia_pct_valida,1)}</td><td>${F(r.cambio_ha)}</td><td>${F(r.cambio_neto_total_ha)}</td><td>${F(r.intercambio_total_ha)}</td></tr>`).join('')+'</table><p class="nota">Valores en hectáreas. Indicadores según Pontius et al. (2004).</p>';
 // lluvia
 const ml=base('map_l');const bins=[[750,850,'#eff3ff'],[850,950,'#c6dbef'],[950,1050,'#9ecae1'],[1050,1150,'#6baed6'],[1150,1250,'#3182bd'],[1250,1350,'#08519c']];let ov;
@@ -142,7 +149,7 @@ const se=document.getElementById('sel_est');R.estaciones.forEach(e=>se.add(new O
 document.getElementById('t_cv').innerHTML='<table><tr><th class="t">Método</th><th>n</th><th>EAM (mm)</th><th>RECM (mm)</th><th>Sesgo (mm)</th></tr>'+R.validacion_cruzada.map(r=>`<tr><td class="t">${r.metodo}</td><td>${r.n}</td><td>${F(r.MAE_mm)}</td><td>${F(r.RMSE_mm)}</td><td>${F(r.sesgo_mm)}</td></tr>`).join('')+'</table>';
 // buffer y kmedias
 const b=R.buffer30m.guia_clc511,c=R.buffer30m.complementario_osm;
-document.getElementById('t_buf').innerHTML=`<table><tr><th class="t">Pregunta de la guía</th><th>CLC 5.1.1</th><th>Red OSM (complementario)</th></tr>
+document.getElementById('t_buf').innerHTML=`<table><tr><th class="t">Indicador</th><th>CLC 5.1.1</th><th>Red OSM (complementario)</th></tr>
 <tr><td class="t">1. Hectáreas de la zona de influencia dentro de Palmira</td><td>${F(b.p1_ha_buffer_total,1)}</td><td>${F(c.p1_ha_buffer_total,0)}</td></tr>
 <tr><td class="t">2. Cobertura con más hectáreas</td><td>${b.p2_cobertura_mayor} (${F(b.p2_ha,1)} ha)</td><td>${c.p2_cobertura_mayor} (${F(c.p2_ha,0)} ha)</td></tr>
 <tr><td class="t">3. % de bosque natural</td><td>${F(b.p3_pct_bosque_natural,1)} %</td><td>${F(c.p3_pct_bosque_natural,1)} %</td></tr>
@@ -150,7 +157,7 @@ document.getElementById('t_buf').innerHTML=`<table><tr><th class="t">Pregunta de
 document.getElementById('t_km').innerHTML='<table><tr><th>Grupo</th><th>ha</th><th>% área válida</th><th>NDVI</th><th class="t">CLC 2018 más frecuente</th><th>%</th></tr>'+R.kmedias.map(k=>`<tr><td>${k.grupo}</td><td>${F(k.ha)}</td><td>${F(k.pct_area_valida,1)}</td><td>${F(k.NDVI_media,2)}</td><td class="t">${k.clc2018_dominante} ${nom[String(k.clc2018_dominante)]||''}</td><td>${F(k.pct_dominante,1)}</td></tr>`).join('')+'</table>';
 document.getElementById('metodo_txt').innerHTML=`<h2>Método</h2><p>1. Límite municipal del IGAC (Munpio, junio de 2026); área calculada en EPSG:9377: ${F(R.municipio.area_ha,1)} ha.<br>
 2. Capas CORINE Land Cover nacionales del IDEAM (EPSG:4686), extraídas para Palmira, reproyectadas a EPSG:9377, con geometrías corregidas, sin superposiciones ni vacíos; nivel 3 = tres primeros dígitos del código.<br>
-3. Matrices de cambio por intersección de periodos (método de la sesión 10), verificadas con dos procedimientos independientes (GeoPandas y QGIS: diferencia máxima 0,00005 ha). Indicadores de Pontius et al. (2004).<br>
+3. Matrices de cambio por intersección de periodos, verificadas con dos procedimientos independientes (GeoPandas y QGIS: diferencia máxima 0,00005 ha). Indicadores de Pontius et al. (2004).<br>
 4. Precipitación: totales mensuales a partir de datos diarios IDEAM de 2024 (meses con al menos 90 % de días); IDW (potencia 2) y TIN lineal en QGIS con celda de 100 m; validación cruzada dejando una estación fuera.<br>
 5. Landsat 8 OLI (31 ago. 2024): composiciones 4-3-2 y 5-4-3 y K-medias (k = 10) sobre B2–B7 con máscara de nubes QA_PIXEL.</p>
 <h2>Limitaciones</h2><p>• Nubes sin información: ${F(R.municipio.nubes_ha['2000_2002'],0)} ha en 2000–2002 y ${F(R.municipio.nubes_ha['2005_2009'],0)} ha en 2005–2009; se excluyen del cálculo de cambio.<br>
