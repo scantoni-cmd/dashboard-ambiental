@@ -41,7 +41,7 @@ footer{font-size:.78rem;color:var(--gris);padding:18px 28px;border-top:1px solid
 </header>
 <nav id="nav">
 <button data-s="resumen" class="on">Resumen</button><button data-s="cob">Coberturas</button><button data-s="cambio">Matriz de cambio</button>
-<button data-s="lluvia">Lluvia 2024 (IDW y TIN)</button><button data-s="analisis">Buffer 30 m y K-medias</button><button data-s="metodo">Método y limitaciones</button>
+<button data-s="lluvia">Lluvia 2024 (IDW y TIN)</button><button data-s="analisis">Zona de influencia y K-medias</button><button data-s="metodo">Método y limitaciones</button>
 </nav>
 <main>
 <section id="resumen" class="sec on">
@@ -74,7 +74,7 @@ footer{font-size:.78rem;color:var(--gris);padding:18px 28px;border-top:1px solid
 </section>
 <section id="analisis" class="sec">
 <div class="grid">
-<div class="card"><h2>Buffer académico de 30 m sobre los ríos CLC 5.1.1 (2018)</h2><div id="t_buf"></div><p class="nota">Buffer académico de análisis: no es la delimitación oficial de la ronda hídrica (competencia de la CVC).</p></div>
+<div class="card"><h2>Zona de influencia (buffer) de 30 m del río Cauca (CLC 5.1.1, 2018)</h2><div id="t_buf"></div><p class="nota">Análisis de proximidad: la zona de influencia no equivale a la ronda hídrica, cuya delimitación oficial corresponde a la CVC.</p></div>
 <div class="card"><h2>K-medias (k = 10) sobre Landsat 8, 31 ago. 2024</h2><div id="t_km" style="overflow:auto"></div><p class="nota">Los grupos son espectrales y están numerados por NDVI creciente; la columna CLC 2018 es solo apoyo para interpretar.</p></div>
 </div>
 </section>
@@ -143,10 +143,10 @@ document.getElementById('t_cv').innerHTML='<table><tr><th class="t">Método</th>
 // buffer y kmedias
 const b=R.buffer30m.guia_clc511,c=R.buffer30m.complementario_osm;
 document.getElementById('t_buf').innerHTML=`<table><tr><th class="t">Pregunta de la guía</th><th>CLC 5.1.1</th><th>Red OSM (complementario)</th></tr>
-<tr><td class="t">1. Hectáreas del buffer dentro de Palmira</td><td>${F(b.p1_ha_buffer_total,1)}</td><td>${F(c.p1_ha_buffer_total,0)}</td></tr>
+<tr><td class="t">1. Hectáreas de la zona de influencia dentro de Palmira</td><td>${F(b.p1_ha_buffer_total,1)}</td><td>${F(c.p1_ha_buffer_total,0)}</td></tr>
 <tr><td class="t">2. Cobertura con más hectáreas</td><td>${b.p2_cobertura_mayor} (${F(b.p2_ha,1)} ha)</td><td>${c.p2_cobertura_mayor} (${F(c.p2_ha,0)} ha)</td></tr>
 <tr><td class="t">3. % de bosque natural</td><td>${F(b.p3_pct_bosque_natural,1)} %</td><td>${F(c.p3_pct_bosque_natural,1)} %</td></tr>
-<tr><td class="t">4. Pastos y cultivos restaurables</td><td>${F(b.p4_ha_pastos_cultivos_restaurables,1)} ha (${F(b.p4_pct,1)} %)</td><td>${F(c.p4_ha_pastos_cultivos_restaurables,0)} ha (${F(c.p4_pct,1)} %)</td></tr></table>`;
+<tr><td class="t">4. Pastos y cultivos con potencial de restauración</td><td>${F(b.p4_ha_pastos_cultivos_restaurables,1)} ha (${F(b.p4_pct,1)} %)</td><td>${F(c.p4_ha_pastos_cultivos_restaurables,0)} ha (${F(c.p4_pct,1)} %)</td></tr></table>`;
 document.getElementById('t_km').innerHTML='<table><tr><th>Grupo</th><th>ha</th><th>% área válida</th><th>NDVI</th><th class="t">CLC 2018 más frecuente</th><th>%</th></tr>'+R.kmedias.map(k=>`<tr><td>${k.grupo}</td><td>${F(k.ha)}</td><td>${F(k.pct_area_valida,1)}</td><td>${F(k.NDVI_media,2)}</td><td class="t">${k.clc2018_dominante} ${nom[String(k.clc2018_dominante)]||''}</td><td>${F(k.pct_dominante,1)}</td></tr>`).join('')+'</table>';
 document.getElementById('metodo_txt').innerHTML=`<h2>Método</h2><p>1. Límite municipal del IGAC (Munpio, junio de 2026); área calculada en EPSG:9377: ${F(R.municipio.area_ha,1)} ha.<br>
 2. Capas CORINE Land Cover nacionales del IDEAM (EPSG:4686), extraídas para Palmira, reproyectadas a EPSG:9377, con geometrías corregidas, sin superposiciones ni vacíos; nivel 3 = tres primeros dígitos del código.<br>
