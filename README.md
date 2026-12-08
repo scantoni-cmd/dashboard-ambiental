@@ -8,6 +8,7 @@ Sitio estático (GitHub Pages) del proyecto SIG del municipio de Palmira, Valle 
 - Geovisor municipal (repositorio Q2): https://scantoni-cmd.github.io/Q2/
 - StoryMap: https://storymaps.arcgis.com/stories/60e0aaafa9494f5da2c86122fe65990b
 - `data/`: capas GeoJSON simplificadas (EPSG:4326) y `resultados.json`, generados desde las tablas consolidadas del proyecto (`04_ANALISIS_CONSOLIDADOS`). Ninguna cifra se calcula en el navegador a partir de datos distintos.
+- `figuras/`: copias web (JPG) de los mapas y gráficos del proyecto, usadas en el StoryMap.
 - `vendor/`: Leaflet 1.9.4 y Plotly 2.35.2 (copias locales, licencias BSD-2 y MIT).
 
 Acceso público, de solo consulta: no requiere usuario, contraseña ni cuenta. No contiene claves ni datos personales.
