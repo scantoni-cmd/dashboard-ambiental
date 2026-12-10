@@ -13,6 +13,6 @@ Sitio estático (GitHub Pages) del proyecto SIG del municipio de Palmira, Valle 
 
 Acceso público, de solo consulta: no requiere usuario, contraseña ni cuenta. No contiene claves ni datos personales.
 
-Fuentes: IDEAM (CORINE Land Cover 1:100 000; precipitación diaria y Catálogo Nacional de Estaciones), IGAC (límites municipales, jun. 2026), USGS (Landsat 8), ESA (Copernicus DEM), OpenStreetMap (ODbL; ríos y poblados de contexto). Cálculos en MAGNA-SIRGAS 2018 / Origen-Nacional (EPSG:9377).
+Fuentes: IDEAM, coberturas de la tierra Corine Land Cover 1:100.000 y precipitación diaria (www.ideam.gov.co); IGAC, límite municipal (www.igac.gov.co); USGS, Landsat 8 OLI (earthexplorer.usgs.gov); ESA, Copernicus DEM GLO-30 (dataspace.copernicus.eu); OpenStreetMap, ríos y poblados (www.openstreetmap.org). Cálculos en MAGNA-SIRGAS 2018 / Origen-Nacional (EPSG:9377).
 
 La versión anterior de este repositorio (tablero con pantalla de acceso) se conserva en la rama `respaldo-dashboard-ambiental-2026-12-08`.
